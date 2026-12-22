@@ -1,12 +1,62 @@
 ---
 - name: AWS Ubuntu Server Health Check
   hosts: AWS_Servers
-  gather_facts: false
+  gather_facts: true
+  become: false
+
+  vars:
+    cpu_load_threshold: 80
+    memory_threshold: 80
+    disk_threshold: 85
 
   tasks:
+
     - name: TASK-001 Test SSH connectivity
       ansible.builtin.ping:
 
-    - name: TASK-002 Display message
+    - name: TASK-002 Collect server information
       ansible.builtin.debug:
-        msg: "AWS Ubuntu server is reachable"
+        msg:
+          - "Hostname: {{ ansible_hostname }}"
+          - "OS: {{ ansible_distribution }}"
+          - "OS Version: {{ ansible_distribution_version }}"
+          - "Kernel: {{ ansible_kernel }}"
+          - "Architecture: {{ ansible_architecture }}"
+          - "Processor Cores: {{ ansible_processor_vcpus }}"
+
+    - name: TASK-003 Check server uptime
+      ansible.builtin.command: uptime -p
+      register: uptime_result
+      changed_when: false
+
+    - name: TASK-004 Collect CPU load
+      ansible.builtin.command: cat /proc/loadavg
+      register: cpu_load_result
+      changed_when: false
+
+    - name: TASK-005 Calculate CPU load percentage
+      ansible.builtin.set_fact:
+        cpu_load_percent: >-
+          {{
+            (
+              (
+                cpu_load_result.stdout.split()[0] | float
+              ) /
+              (
+                [ansible_processor_vcpus | int, 1] | max
+              ) * 100
+            ) | round(2)
+          }}
+
+    - name: TASK-006 Check CPU load threshold
+      ansible.builtin.debug:
+        msg: >-
+          CPU Load Status:
+          {{
+            'WARNING'
+            if (cpu_load_percent | float) >= (cpu_load_threshold | float)
+            else 'HEALTHY'
+          }}
+          - Load: {{ cpu_load_percent }}%
+
+    - name
