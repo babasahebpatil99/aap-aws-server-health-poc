@@ -1,0 +1,8 @@
+---
+- name: Test AWS Ubuntu Connection
+  hosts: AWS_Servers
+  gather_facts: false
+
+  tasks:
+    - name: Test SSH connectivity
+      ansible.builtin.ping:
