@@ -64,7 +64,12 @@
       register: memory_result
       changed_when: false
 
-       - name: TASK-008 Calculate memory utilization
+          - name: TASK-007 Collect memory information
+      ansible.builtin.command: free -m
+      register: memory_result
+      changed_when: false
+
+    - name: TASK-008 Calculate memory utilization
       ansible.builtin.set_fact:
         memory_total: "{{ memory_result.stdout_lines[1].split()[1] | int }}"
         memory_available: "{{ memory_result.stdout_lines[1].split()[6] | int }}"
