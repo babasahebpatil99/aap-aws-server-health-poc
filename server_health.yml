@@ -1,0 +1,12 @@
+---
+- name: AWS Ubuntu Server Health Check
+  hosts: AWS_Servers
+  gather_facts: false
+
+  tasks:
+    - name: TASK-001 Test SSH connectivity
+      ansible.builtin.ping:
+
+    - name: TASK-002 Display message
+      ansible.builtin.debug:
+        msg: "AWS Ubuntu server is reachable"
