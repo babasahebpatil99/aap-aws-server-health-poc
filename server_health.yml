@@ -64,16 +64,21 @@
       register: memory_result
       changed_when: false
 
-    - name: TASK-008 Calculate memory utilization
+       - name: TASK-008 Calculate memory utilization
+      ansible.builtin.set_fact:
+        memory_total: "{{ memory_result.stdout_lines[1].split()[1] | int }}"
+        memory_available: "{{ memory_result.stdout_lines[1].split()[6] | int }}"
+
+    - name: TASK-008A Calculate memory percentage
       ansible.builtin.set_fact:
         memory_percent: >-
           {{
             (
               (
-                (ansible_memtotal_mb | float) -
-                (ansible_memavailable_mb | float)
+                (memory_total | float) -
+                (memory_available | float)
               ) /
-              (ansible_memtotal_mb | float) * 100
+              (memory_total | float) * 100
             ) | round(2)
           }}
 
